@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  telzio-call-analysis:
+    build: .
+    container_name: telzio-call-analysis
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - PORT=3000
+      - TELZIO_API_KEY=${TELZIO_API_KEY}
+      - TELZIO_WEBHOOK_SECRET=${TELZIO_WEBHOOK_SECRET}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ASSEMBLYAI_API_KEY=${ASSEMBLYAI_API_KEY}
+      - TRANSCRIPTION_PROVIDER=${TRANSCRIPTION_PROVIDER:-openai}
+      - STORAGE_PATH=/app/data
+    volumes:
+      - transcription-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  transcription-data:
+    driver: local
